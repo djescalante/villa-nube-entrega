@@ -23,9 +23,9 @@
 ## 3 · Volver atrás
 
 - ¿Qué commit revertiste? ¿Cuánto tardó Argo CD en dejar el entorno como antes? `1ab859b` (1.2.0 a desarrollo) con el revert `8716009`. Unos 55 s: depende de cada cuánto Argo CD revisa Git (hasta 30 s) más el arranque del pod
-- ¿Qué **no** se devuelve con un `git revert`? (piensa en la versión 2.0.0 de la Clase 6) ______________________
+- ¿Qué **no** se devuelve con un `git revert`? (piensa en la versión 2.0.0 de la Clase 6) Los **datos**. La 2.0.0 cambia el nombre de una columna en la base de datos: el revert vuelve a la imagen 1.0.0, pero la columna sigue con el nombre nuevo y la 1.0.0 no la encuentra. Los cambios de datos necesitan su propio plan para volver atrás
 
 ## 4 · El cambio a mano
 
-- ¿Qué cambiaste con `kubectl` y qué hizo Argo CD? ______________________
-- ¿En qué situación real te gustaría que Argo CD **no** deshiciera un cambio a mano? ______________________
+- ¿Qué cambiaste con `kubectl` y qué hizo Argo CD? `kubectl scale --replicas=5` en produccion: Argo CD lo devolvió a 2 en 1 s. `kubectl set image ... villa-nube:1.0.0`: a los 25 s ya estaba otra vez en 1.1.0 (sincronización `automated`). Ninguno de los dos quedó en el historial de Argo CD: no estaban en Git
+- ¿En qué situación real te gustaría que Argo CD **no** deshiciera un cambio a mano? En una emergencia (p. ej. subir copias de noche ante un pico, o bajar una versión que rompe), mientras se prepara el commit. En vez de apagar el self-heal para siempre: pausarlo solo en esa aplicación, anotarlo (quién, por qué, hasta cuándo) y llevar el cambio a Git ese mismo día; o mejor, hacer el arreglo como `git revert`/commit, que Argo CD aplica en menos de un minuto
